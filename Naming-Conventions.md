@@ -18,7 +18,7 @@ The Java field will be camelized into underscore as the database column name. Ex
 | Member        | Table / Column |
 | :------------ | :------------- |
 | `name`        | `name`         |
-| `restisterAt  | `restister_at` |
+| `restisterAt` | `restister_at` |
 
 In relation mapping, naming conventions include the foreign key and foreign field. Example:
 
