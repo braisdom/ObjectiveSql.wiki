@@ -3,5 +3,12 @@ By default, ObjectiveSql uses some naming conventions to find out how the mappin
 * Domain Model Class - Singular with the first letter of each word capitalized (e.g., OrderLine).
 * Database Table - Plural with underscores separating words (e.g., order_lines).
 
+| Model / Class | Table / Schema |
+| :------------ | :------------- |
+| `Article`     | `articles`     |
+| `LineItem`    | `line_items`   |
+| `Deer`        | `deers`        |
+| `Mouse`       | `mice`         |
+| `Person`      | `people`       |
 
 
