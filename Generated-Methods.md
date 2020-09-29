@@ -43,7 +43,9 @@ Generated methods and fields below (base on ‘Member’ class ):
           																throws SQLException {
         ```
    - ```java
-        public static final Query<Member> createQuery()
+        public static final int[] create(Member[] dirtyObjects, 
+                                         boolean skipValidation, 
+                                         boolean skipPrimaryKeyOnInserting) throws SQLException
         ```
    - ```java
         public static final Query<Member> createQuery()
