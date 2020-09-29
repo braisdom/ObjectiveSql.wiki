@@ -25,5 +25,5 @@ In relation mapping, naming conventions include the foreign key and foreign fiel
 
 ![](https://github.com/braisdom/ObjectiveSql/blob/master/doc/relation_mapping.png)
 
-The mapping diagram describes full naming conventions about ObjectiveSql, relations mapping must contain field mapped with foreign key in related class and contain the collectional field to hold record queried.
+The mapping diagram describes full naming conventions about ObjectiveSql, relations mapping must contain field mapped with foreign key in related class and contain the collectional field to hold records queried.
 
