@@ -9,22 +9,16 @@ Generated methods and fields below (base on ‘Member’ class ):
     @PrimaryKey(name = "id")
     private Long id;
     ```
+    
   - ```java
-      public static final String TABLE_NAME = Tables.getTableName(Member.class);
-      ```
+   public static final String TABLE_NAME = Tables.getTableName(Member.class);
+    ```
+  
   - ```java
-      // The relations field generation is from @Relation annotation
-      public static final Relationship HAS_MANY_ORDERS = Relationship
+     // The relations field generating is from @Relation annotation
+     public static final Relationship HAS_MANY_ORDERS = Relationship
                        .createRelation(Member.class, "orders");
-      ```
-  - ```java
-      @PrimaryKey(name = "id")
-      private Integer id;
-      ```
-  - ```java
-      @PrimaryKey(name = "id")
-      private Integer id;
-      ```
+    ```
 
 - Methods
 
@@ -33,8 +27,42 @@ Generated methods and fields below (base on ‘Member’ class ):
    - ```java
      public static final Query<Member> createQuery()
      ```
-
+   - ```java
+        public static final Persistence<Member> createPersistence()
+        ```
+   - ```java
+        public static final Member create(Member dirtyObject, 
+                                          boolean skipValidation, 
+                                       boolean  skipPrimaryKeyOnInserting) 
+                                       throws SQLException
+     ```
      
-
+   - ```java
+        public static final Member create(Member dirtyObject, 
+                                          boolean skipValidation) 
+          																throws SQLException {
+        ```
+   - ```java
+        public static final Query<Member> createQuery()
+        ```
+   - ```java
+        public static final Query<Member> createQuery()
+        ```
+   - ```java
+        public static final Query<Member> createQuery()
+        ```
+   - ```java
+        public static final Query<Member> createQuery()
+        ```
+   - ```java
+        public static final Query<Member> createQuery()
+        ```
+   - ```java
+        public static final Query<Member> createQuery()
+        ```
+   - ```java
+        public static final Query<Member> createQuery()
+        ```
+  
 - Fields
 
