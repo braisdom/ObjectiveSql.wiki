@@ -33,14 +33,12 @@ Generated methods and fields below (base on ‘Member’ class ):
    - ```java
         public static final Member create(Member dirtyObject, 
                                           boolean skipValidation, 
-                                       boolean  skipPrimaryKeyOnInserting) 
-                                       throws SQLException
+                                          boolean  skipPrimaryKeyOnInserting) throws SQLException
      ```
      
    - ```java
         public static final Member create(Member dirtyObject, 
-                                          boolean skipValidation) 
-          																throws SQLException {
+                                          boolean skipValidation) throws SQLException {
         ```
    - ```java
         public static final int[] create(Member[] dirtyObjects, 
@@ -48,23 +46,81 @@ Generated methods and fields below (base on ‘Member’ class ):
                                          boolean skipPrimaryKeyOnInserting) throws SQLException
         ```
    - ```java
-        public static final Query<Member> createQuery()
+        public static final int[] create(Member[] dirtyObjects, 
+                                         boolean skipValidation) throws SQLException
         ```
    - ```java
-        public static final Query<Member> createQuery()
+        public static final Member update(Integer id, 
+                                          Member dirtyObject, 
+                                          boolean skipValidation) throws SQLException
         ```
    - ```java
-        public static final Query<Member> createQuery()
+        public static final int update(String updates, 
+                                       String predicates) throws SQLException {
         ```
    - ```java
-        public static final Query<Member> createQuery()
+        public static final int destroy(Integer id) throws SQLException
         ```
    - ```java
-        public static final Query<Member> createQuery()
+        public static final int destroy(String predicate, 
+                                        Object... params) throws SQLException {
         ```
    - ```java
-        public static final Query<Member> createQuery()
+        public static final List<Member> query(String predicate, 
+                                               Relationship[] relations, 
+                                               Object... params) throws SQLException
         ```
-  
+   - ```java
+        public static final List<Member> queryBySql(String sql, 
+                                                    Object... params) throws SQLException
+        ```
+   - ```java
+        public static final Member queryFirst(String predicate, 
+                                              Relationship[] relations, 
+                                              Object... params) throws SQLException
+        ```
+   - ```java
+        public static final Member queryFirst(String predicate, 
+                                              Object... params) throws SQLException
+        ```
+   - ```java
+        public static final List<Member> queryAll(Relationship... relations) throws SQLException
+        ```
+   - ```java
+        public static final int count(String predicate, 
+                                      Object... params) throws SQLException
+        ```
+   - ```java
+        public static final int countAll() throws SQLException
+        ```
+   - ```java
+        public final Violation[] validate()
+        ```
+   - ```java
+        public static final Member newInstanceFrom(Map properties, 
+                                                   boolean underLine, 
+                                                   ForcedFieldValueConverter converter)
+        ```
+   - ```java
+        public static final Member newInstanceFrom(Map properties, boolean underLine)
+        ```
+   - ```java
+        // The underLine is false by default
+        public static final Member newInstanceFrom(Map properties)
+        ```
+   - ```java
+        // Raw attribute indicates the projection which is not defined in domain class
+        public final Object getRawAttribute(String name)
+        ```
+   - ```java
+        public final void setRawAttribute(String name, Object value)
+        ```
+   - ```java
+        public final void getRawAttribute(String name)
+        ```
+   - ```java
+        // The field 'name' is taaged by @Queryable annotation
+        public static final Member queryByName(String value, Relationship... relations)
+        ```
 - Fields
 
