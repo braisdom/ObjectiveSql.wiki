@@ -5,9 +5,26 @@ Generated methods and fields below (base on ‘Member’ class ):
 - Fields
 
   - ```java
+    // The name and data type of primary key can be customized in @DomainModel
     @PrimaryKey(name = "id")
-    private Integer id;
+    private Long id;
     ```
+  - ```java
+      public static final String TABLE_NAME = Tables.getTableName(Member.class);
+      ```
+  - ```java
+      // The relations field generation is from @Relation annotation
+      public static final Relationship HAS_MANY_ORDERS = Relationship
+                       .createRelation(Member.class, "orders");
+      ```
+  - ```java
+      @PrimaryKey(name = "id")
+      private Integer id;
+      ```
+  - ```java
+      @PrimaryKey(name = "id")
+      private Integer id;
+      ```
 
 - Methods
 
