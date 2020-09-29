@@ -27,4 +27,4 @@ In relation mapping, naming conventions include the foreign key and foreign fiel
 
 - Relations mapping must contain field mapped with foreign key in related class and contain the collectional field to hold records queried.
 - By default, foreign key named with class name underscored and suffix with "_id"
-- Pluralize the field name who holds records queried
+- One to many, Pluralize the field name which holds records queried 
