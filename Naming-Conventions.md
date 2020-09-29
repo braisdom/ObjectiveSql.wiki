@@ -15,7 +15,7 @@ The ObjectiveSql pluralization mechanisms are very powerful, being capable of pl
 
 The Java field will be camelized into underscore as the database column name. Example:
 
-| Member        | Table / Column |
+| Member Class  | Table / Column |
 | :------------ | :------------- |
 | `name`        | `name`         |
 | `restisterAt` | `restister_at` |
@@ -23,4 +23,4 @@ The Java field will be camelized into underscore as the database column name. Ex
 In relation mapping, naming conventions include the foreign key and foreign field. Example:
 
 
-
+![](https://github.com/braisdom/ObjectiveSql/blob/master/doc/relation_mapping.png)
