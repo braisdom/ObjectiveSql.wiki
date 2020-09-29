@@ -11,9 +11,13 @@ Generated methods and fields below (base on ‘Member’ class ):
     ```
     
   - ```java
-   public static final String TABLE_NAME = Tables.getTableName(Member.class);
-    ```
-  
+    public static final String TABLE_NAME = Tables.getTableName(Member.class);
+    ```    
+    
+  - ```java
+    public static final String TABLE_NAME = Tables.getTableName(Member.class);
+     ```
+
   - ```java
      // The relations field generating is from @Relation annotation
      public static final Relationship HAS_MANY_ORDERS = Relationship
