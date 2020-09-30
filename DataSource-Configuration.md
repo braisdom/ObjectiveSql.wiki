@@ -33,7 +33,7 @@ Databases.installConnectionFactory(new SqliteConnectionFactory(file.getPath()));
 
 **Multiple data source example in SpringBoot**:
 
-> In SpringBoot, all dependencies is injected implicitly, the data source injects into BeanFactory with different name. In general,  domain model knows which data source is itself, so you can assign name of   data source with @DomainModel annotation and it accesses  database in runtime with the name.
+> In SpringBoot, all dependencies is injected implicitly, the data source injects into `BeanFactory` with different name. In general,  domain model knows which data source is itself, so you can assign name of   data source with `DomainModel` annotation and it accesses  database in runtime with the name.
 
 ```java
 private class ApplicationConnectionFactory implements ConnectionFactory {
