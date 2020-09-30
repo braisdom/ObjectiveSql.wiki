@@ -1,4 +1,4 @@
-By default, ObjectiveSql uses some naming conventions to find out how the mapping between models and database tables should be created. It will pluralize your class names to find the respective database table. So, for a Java class Member, you should have a database table called members. 
+By default, ObjectiveSql uses some naming conventions to find out how the mapping between models and database tables should be created. It will pluralize your class names to find the respective database table. So, for a Java class "Member", you should have a database table called "members". 
 
 The ObjectiveSql pluralization mechanisms are very powerful, being capable of pluralizing (and singularizing) both regular and irregular words. When using class names composed of two or more words, the domain model class name should follow the Java conventions, using the CamelCase form, while the table name must contain the words separated by underscores. Examples:
 
