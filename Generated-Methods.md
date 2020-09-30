@@ -9,7 +9,7 @@ Generated methods and fields below (base on `Member` class ):
     @PrimaryKey(name = "id")
     private Long id;
     ```
-        
+    
   - ```java
     public static final String TABLE_NAME = Tables.getTableName(Member.class);
     ```
@@ -113,6 +113,7 @@ Generated methods and fields below (base on `Member` class ):
       public final Object getRawAttribute(String name)
      ```
    - ```java
+     // The raw attribute carries undefined field which maps column
      public final void setRawAttribute(String name, Object value)
      ```
    - ```java
