@@ -1,4 +1,4 @@
-Naming Conventions
+- Naming Conventions
 Generated Methods
 DataSource Configuration
 Validations
