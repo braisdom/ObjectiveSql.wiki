@@ -70,4 +70,4 @@ public static class Member {
 }
 ```
 
-> The simplest sampe for customizing the validation, validating the `Member` with `Tables.validate` same as above example.
+> The simplest sampe for customizing the validation, validating the `Member` with `Tables.validate` method same as above example.
