@@ -7,7 +7,7 @@ This wiki contains the following pages:
 - [Naming Conventions](https://github.com/braisdom/ObjectiveSql/wiki/Naming-Conventions)
 - [Generated Methods](https://github.com/braisdom/ObjectiveSql/wiki/Generated-Methods)
 - [DataSource Configuration](https://github.com/braisdom/ObjectiveSql/wiki/DataSource-Configuration)
-- [Validation](https://github.com/braisdom/ObjectiveSql/wiki/Validation)
+- [Validations](https://github.com/braisdom/ObjectiveSql/wiki/Validations)
 - [Transaction Principle](https://github.com/braisdom/ObjectiveSql/wiki/Transaction-Principle)
 - Extensions
   - [Caching data into Redis](https://github.com/braisdom/ObjectiveSql/wiki/Caching)
