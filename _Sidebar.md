@@ -5,6 +5,6 @@
 - [Transaction Principle](https://github.com/braisdom/ObjectiveSql/wiki/Transaction-Principle)
 - Extensions
   - [Caching data into Redis](https://github.com/braisdom/ObjectiveSql/wiki/Caching)
-  - [How to save a ProtoBuffer message](https://github.com/braisdom/ObjectiveSql/wiki/ProtoBuffer)
-  - [How to integrate application  Log framework to ObjectiveSql](https://github.com/braisdom/ObjectiveSql/wiki/Log)
+  - [Save a ProtoBuffer message](https://github.com/braisdom/ObjectiveSql/wiki/ProtoBuffer)
+  - [Integrate application Log framework](https://github.com/braisdom/ObjectiveSql/wiki/Log)
   - [Customizing ColumnTransitional](https://github.com/braisdom/ObjectiveSql/wiki/ColumnTransitional)
