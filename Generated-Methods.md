@@ -9,11 +9,7 @@ Generated methods and fields below (base on `Member` class ):
     @PrimaryKey(name = "id")
     private Long id;
     ```
-    
-  - ```java
-    public static final String TABLE_NAME = Tables.getTableName(Member.class);
-    ```
-    
+        
   - ```java
     public static final String TABLE_NAME = Tables.getTableName(Member.class);
     ```
