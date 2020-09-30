@@ -4,16 +4,16 @@ ObjectiveSql is the best practice in ActiveRecord pattern, and it will be change
 
 This wiki contains the following pages:
 
-- Naming Conventions
-- DataSource configuration
-- Customizing Validation
-- Transaction principle
-- Full example base on SpringBoot
+- [Naming Conventions](https://github.com/braisdom/ObjectiveSql/wiki/Naming-Conventions)
+- [Generated Methods](https://github.com/braisdom/ObjectiveSql/wiki/Generated-Methods)
+- [DataSource Configuration](https://github.com/braisdom/ObjectiveSql/wiki/DataSource-Configuration)
+- [Validation](https://github.com/braisdom/ObjectiveSql/wiki/Validation)
+- [Transaction Principle](https://github.com/braisdom/ObjectiveSql/wiki/Transaction-Principle)
 - Extensions
-  - Caching data into Redis
-  - How to save a ProtoBuffer message
-  - How to integrate application  Log framework to ObjectiveSql
-  - Customizing ColumnTransitional
+  - [Caching data into Redis](https://github.com/braisdom/ObjectiveSql/wiki/Caching)
+  - [How to save a ProtoBuffer message](https://github.com/braisdom/ObjectiveSql/wiki/ProtoBuffer)
+  - [How to integrate application  Log framework to ObjectiveSql](https://github.com/braisdom/ObjectiveSql/wiki/Log)
+  - [Customizing ColumnTransitional](https://github.com/braisdom/ObjectiveSql/wiki/ColumnTransitional)
 
 Currently supported database are:
 
