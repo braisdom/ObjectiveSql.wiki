@@ -1,17 +1,4 @@
-Reference for a variety of database to be used in `DomainModel` definition. In `ObjectiveSql`,  the type of data that can be converted will be converted by default, includes:
-
-| Database  Data Type (converted by JDBC driver) | Java Data Type(defined in DomainModel) |
-| ---------------------------------------------- | -------------------------------------- |
-| java.math.BigDecimal                           | java.lang.Long                         |
-| java.lang.Long                                 | java.math.BigDecimal                   |
-| java.lang.Integer                              | java.lang.Long                         |
-| java.lang.Integer                              | java.math.BigDecimal                   |
-| java.lang.Short                                | java.lang.Integer                      |
-| java.lang.Short                                | java.lang.Long                         |
-| java.lang.Short                                | java.math.BigDecimal                   |
-| java.lang.Float                                | java.lang.Double                       |
-
-> **Notice:** Conversions above is keep precision is not lost,  the data types is not included above will be as a `ClassCastException` and throw it.
+Data type explanation of a variety of database. In `ObjectiveSql`,  a data type of column value  corresponds to the data type of a field, and both them must keep consistence(a `ClassCastException` will be thrown when inconsistence), certainly, a raw column can be transformed by `ColumnTransitional`.
 
 
 
