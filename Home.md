@@ -23,4 +23,5 @@ Currently validated strictly databases are:
 - Oracle
 - MS SQL Server
 - PostgreSQL
+- Sqlite
 - *Look forward to more...*
