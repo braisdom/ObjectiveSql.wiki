@@ -22,7 +22,7 @@ Generated methods and fields below (base on `Member` class ):
 
 - Methods
 
-  - Setter and getter methods for all fields and primary key
+  - Setter and getter methods for all fields and primary key, without static fields
 
    - ```java
      public static final Query<Member> createQuery()
