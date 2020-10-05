@@ -17,7 +17,7 @@ This wiki contains the following pages:
   - [How to integrate application Log framework to ObjectiveSql](https://github.com/braisdom/ObjectiveSql/wiki/Integrate-application-Log-framework-to-ObjectiveSql)
   - [Customizing ColumnTransitional](https://github.com/braisdom/ObjectiveSql/wiki/ColumnTransitional)
 
-Currently validated strictly databases are:
+Currently tested strictly databases are:
 
 - Mysql/MariaDB
 - Oracle
