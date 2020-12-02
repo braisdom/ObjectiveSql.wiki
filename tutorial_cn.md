@@ -1,4 +1,21 @@
-[TOC]
+
+* [1. 前言](#1.前言)
+* [2.依赖安装](#依赖安装)
+    * [1) 维度表](#1-维度表)
+       * [门店(dim_shop)](#门店dim_shop)
+       * [导购(dim_guider)](#导购dim_guider)
+       * [商品(dim_product)](#商品dim_product)
+       * [支付方式(dim_payment)](#支付方式dim_payment)
+       * [品类(dim_product_category) -- 未采集](#品类dim_product_category----未采集)
+       * [品牌(dim_product_brand)](#品牌dim_product_brand)
+       * [会员(dim_member)](#会员dim_member)
+    * [2) 事实表](#2-事实表)
+       * [账单事实表(fct_billing)](#账单事实表fct_billing)
+       * [商品销售事实表(fct_sales)](#商品销售事实表fct_sales)
+       * [订单券事实表(fct_billing_coupon)](#订单券事实表fct_billing_coupon)
+       * [库存事实表(fct_stock)](#库存事实表fct_stock)
+       * [库存流水表(fct_stock_flow)](#库存流水表fct_stock_flow)
+
 
 ### 1. 前言
 
