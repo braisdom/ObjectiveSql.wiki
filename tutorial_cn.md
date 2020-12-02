@@ -1,20 +1,4 @@
 
-* [1.前言](###1.前言)
-* [2.依赖安装](#依赖安装)
-    * [1) 维度表](#1-维度表)
-       * [门店(dim_shop)](#门店dim_shop)
-       * [导购(dim_guider)](#导购dim_guider)
-       * [商品(dim_product)](#商品dim_product)
-       * [支付方式(dim_payment)](#支付方式dim_payment)
-       * [品类(dim_product_category) -- 未采集](#品类dim_product_category----未采集)
-       * [品牌(dim_product_brand)](#品牌dim_product_brand)
-       * [会员(dim_member)](#会员dim_member)
-    * [2) 事实表](#2-事实表)
-       * [账单事实表(fct_billing)](#账单事实表fct_billing)
-       * [商品销售事实表(fct_sales)](#商品销售事实表fct_sales)
-       * [订单券事实表(fct_billing_coupon)](#订单券事实表fct_billing_coupon)
-       * [库存事实表(fct_stock)](#库存事实表fct_stock)
-       * [库存流水表(fct_stock_flow)](#库存流水表fct_stock_flow)
 
 
 ### 1. 前言
@@ -25,9 +9,9 @@ ObjectiveSQL 项目分为两部分：一部分是运行期Maven 依赖 `objectiv
 
 ObjectiveSQL 主要解决：
 
-- 动态代码生成：基于领域模型（Domain Model），自动生成单表相关的简单SQL 编程代码，使应用系统开发只关注自身的业务特性，忽略ORM 项目代码，提升开发效率
-- 可编程SQL：将SQL 中的控制原语、谓词、函数以及过程化逻辑等抽象为Java 中的高级类型，与Java 融为一体，使得SQL 成为真正过程化、逻辑型编程语言，可封装、可重用以及单元测试
-- 语法一致性：使Java 语法与SQL 语法等价替换，尤其是数学计算、比较与逻辑计算等表达式，Java 代码变得清晰易懂，并更容易维护
+- 动态代码生成：基于领域模型（Domain Model），自动生成简单SQL 编程代码，使应用系统开发只关注自身的业务特性，提升开发效率
+- 可编程SQL：将SQL 中的控制原语、谓词、函数以及过程化逻辑等抽象为Java 中的高级类型，与Java 融为一体，使得SQL 成为真正过程化、逻辑型编程语言，可封装、可复用以及单元测试
+- 表达式语法一致性：Java 语法与SQL 语法等价替换，包括：数学计算、函数调用、比较与逻辑计算表达式
 
 ### 2. 依赖安装
 
@@ -51,7 +35,7 @@ ObjectiveSQL 主要解决：
 Spring Boot 集成项目，请将下列代码添加至`dependencies`：
 
 ```xml
-<!-- In Spring Boot, you should add spring-jdbc dependency before -->
+<!-- In Spring Boot, you need add spring-jdbc dependency before -->
 <dependency>
   <groupId>com.github.braisdom</groupId>
   <artifactId>objsql-springboot</artifactId>
@@ -88,11 +72,79 @@ Spring Boot 集成项目，请将下列代码添加至`dependencies`：
 
 ### 3. 简单SQL 编程指南
 
-#### 3.1 领域模型定义
+#### 3.1 数据库连接注入
+
+##### 3.1.1 独立应用系统
+
+以MySQL 为例，基于 `ConnectionFactory` 构造数据连接获取逻辑，并将其注入`Databases`。
+
+```java
+private static class MySQLConnectionFactory implements ConnectionFactory {
+
+    @Override
+    public Connection getConnection(String dataSourceName) throws SQLException {
+        try {
+            String url = "jdbc:mysql://localhost:4406/objective_sql";
+            String user = "root";
+            String password = "******";
+            return DriverManager.getConnection(url, user, password);
+        } catch (SQLException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IllegalStateException(e.getMessage(), e);
+        }
+    }
+}
+
+Databases.installConnectionFactory(new MySQLConnectionFactory());
+```
+
+> `getConnection` 方法中的的 `dataSourceName` 参数仅在多数据源的场景下使用，`getConnection` 方法可以根据不同的 `dataSourceName` 返回不同的数据库连接，其它场景下可以忽略该参数。
+
+##### 3.1.2 集成Spring Boot
+
+应用系统基于Spring Boot 框架开发时，无需手动注入数据源，请按下列方法进行配置即可：
+
+```yaml
+spring:
+  profiles:
+    name: objective-sql-example
+    active: development
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:4406/objective_sql
+    username: root
+    password: 123456
+    hikari:
+      idle-timeout: 10000
+      maximum-pool-size: 10
+      minimum-idle: 5
+      pool-name: Master
+		
+		# Configurations for multiple databases
+    extensions:
+      # The name of data source, which will match with @DomainModel definition 
+      slave:
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        url: jdbc:mysql://localhost:4406/objective_sql
+        username: root
+        password: 123456
+        hikari:
+          idle-timeout: 10000
+          maximum-pool-size: 10
+          minimum-idle: 5
+          pool-name: Slave
+```
+
+> 其中 `extensions` 标记仅当多数据源时需要配置，而`slave` 作为数据源名称，应该与`DomainModel` 中定义的数据源名称匹配，或者通过`DomainModelDescriptro` 中动态数据源名称匹配。
+
+#### 3.2 领域模型定义&简单SQL 的Java API
 
 ```java
 @DomainModel
 public class Member {
+    @Size(min = 5, max = 20)
     private String no;
     
     @Queryable
@@ -110,7 +162,7 @@ public class Member {
 
 > ObjectiveSQL 会根据上述模型定义，自动生成基础的SQL 编程相关方法和SQL 抽象模型定义
 
-##### 3.1.1 数据查询
+##### 3.2.1 数据查询
 
 ```java
 Member.countAll();
@@ -122,7 +174,7 @@ Member.query("id > ?", 1);
 Member.queryAll();
 ```
 
-##### 3.1.2 数据更新
+##### 3.2.2 数据更新
 
 ```java
 Member.create(newMember);
@@ -137,15 +189,90 @@ Member.destroy(1L); // Delete a member by primary key
 Member.destroy("name = ?", "Mary");
 ```
 
-##### 3.1.3 事务
+##### 3.2.3 事务
+
+```java
+// The method will be executed in a database thransaction
+@Transactional
+public static void makeOrder(Order order, OrderLine... orderLines) throws SQLException {
+  Order.create(order, false);
+  OrderLine.create(orderLines, false);
+}
+```
+
+##### 3.2.3 关联对象查询
+
+```java
+Member.queryAll(Member.HAS_MANY_ORDERS);
+Member.queryFirst("id > ?", Member.HAS_MANY_ORDERS, 1);
+Member.query("id > ?", Member.HAS_MANY_ORDERS, 1);
+Member.queryByPrimary(1, Member.HAS_MANY_ORDERS);
+Member.queryByName("braisdom", Member.HAS_MANY_ORDERS);
+```
+
+> 上述代码中的 `Member.HAS_MANY_ORDERS` 属性为ObjectiveSQL 自动生成，在特殊情况下，可以基于 `com.github.braisdom.objsql.relation.Relationship` 自定义关联关系的构建逻辑。
+
+##### 3.2.4 分页查询
+
+```java
+// Create a Page instance with current page and page size
+Page page = Page.create(0, 10);
+PagedList<Member> members = Member.pagedQueryAll(page, Member.HAS_MANY_ORDERS);
+PagedList<Member> members = Member.pagedQuery(page, "name = ?", "braisdom");
+```
+
+##### 3.2.5 Query 接口编程
+
+```java
+Query query = Member.createQuery();
+query.project("name")
+  .groupBy("name").having("COUNT(*) > 0").orderBy("name DESC");
+
+List<Member> members = query.execute(Member.HAS_MANY_ORDERS);
+
+Paginator paginator = Databases.getPaginator();
+Page page = Page.create(0, 10);
+PagedList<Member> pagedMembers = paginator
+  					.paginate(page, query, Member.class, Member.HAS_MANY_ORDERS);
+```
+
+> 针对SQL 中的分组和排序，需要通过`Query` 接口完成，同时`Query` 接口也可以进行分页和关联对象查询。
+
+##### 3.2.5 Validation
+
+ObjectiveSQL 集成了Jakarta Bean Validation，详细配置方法请参考：https://beanvalidation.org/
+
+手工调用 `validate` 方法：
+
+```java
+Member newMember = new Member()
+        .setNo("100")
+        .setName("Pamela")
+        .setGender(1)
+        .setMobile("15011112222");
+
+// Violation occurred in 'no'
+Validator.Violation[] violations = newMember.validate();
+```
+
+创建对象时 `validate`:
+
+```java
+Member newMember = new Member()
+        .setNo("100000")
+        .setName("Pamela")
+        .setGender(1)
+        .setMobile("15011112222");
+
+Member.create(newMember); 
+Member.create(newMember, true); // Skip validation
+```
+
+##### 3.2.5 自定义SQL
 
 
 
-##### 3.1.3 关联对象查询
-
-##### 3.1.4 分页查询
-
-#### 3.2 基础模型定义
+### 4 复杂SQL 编程
 
 2.3 
 
