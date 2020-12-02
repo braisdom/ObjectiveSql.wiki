@@ -121,7 +121,8 @@ spring:
       maximum-pool-size: 10
       minimum-idle: 5
       pool-name: Master
-	# Configurations for multiple databases
+    
+    # Configurations for multiple databases
     extensions:
       # The name of data source, which will match with @DomainModel definition 
       slave:
