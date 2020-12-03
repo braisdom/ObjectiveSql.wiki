@@ -1,1 +1,0 @@
-How to integrate application Log framework to 

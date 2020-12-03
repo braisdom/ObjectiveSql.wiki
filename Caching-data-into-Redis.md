@@ -1,1 +1,0 @@
-Caching data into Redis
