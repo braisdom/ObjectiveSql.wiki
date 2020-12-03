@@ -70,11 +70,9 @@ Spring Boot 集成项目，请将下列代码添加至`dependencies`：
 </plugin>
 ```
 
-### 3. 简单SQL 编程指南
+### 3 数据库连接注入
 
-#### 3.1 数据库连接注入
-
-##### 3.1.1 独立应用系统
+#### 3.1 独立应用系统
 
 以MySQL 为例，基于 `ConnectionFactory` 构造数据连接获取逻辑，并将其注入`Databases`。
 
@@ -101,7 +99,7 @@ Databases.installConnectionFactory(new MySQLConnectionFactory());
 
 > `getConnection` 方法中的的 `dataSourceName` 参数仅在多数据源的场景下使用，`getConnection` 方法可以根据不同的 `dataSourceName` 返回不同的数据库连接，其它场景下可以忽略该参数。
 
-##### 3.1.2 集成Spring Boot
+#### 3.2 集成Spring Boot
 
 应用系统基于Spring Boot 框架开发时，无需手动注入数据源，请按下列方法进行配置即可：
 
@@ -115,7 +113,7 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:4406/objective_sql
     username: root
-    password: 123456
+    password: ******
     hikari:
       idle-timeout: 10000
       maximum-pool-size: 10
@@ -129,7 +127,7 @@ spring:
         driver-class-name: com.mysql.cj.jdbc.Driver
         url: jdbc:mysql://localhost:4406/objective_sql
         username: root
-        password: 123456
+        password: ******
         hikari:
           idle-timeout: 10000
           maximum-pool-size: 10
@@ -139,7 +137,11 @@ spring:
 
 > 其中 `extensions` 标记仅当多数据源时需要配置，而`slave` 作为数据源名称，应该与`DomainModel` 中定义的数据源名称匹配，或者通过`DomainModelDescriptro` 中动态数据源名称匹配。
 
-#### 3.2 领域模型定义&简单SQL 的Java API
+### 4 简单SQL 编程指南
+
+ObjectiveSQL 提供的简单SQL 编程主要针对单表的相关SQL 使用，通过动态生成的Java API 为应用系统的开发提供便捷的开发体验。
+
+#### 4.1 领域模型定义
 
 ```java
 @DomainModel
@@ -162,7 +164,7 @@ public class Member {
 
 > ObjectiveSQL 会根据上述模型定义，自动生成基础的SQL 编程相关方法和SQL 抽象模型定义
 
-##### 3.2.1 数据查询
+#### 4.2 数据查询
 
 ```java
 Member.countAll();
@@ -174,7 +176,7 @@ Member.query("id > ?", 1);
 Member.queryAll();
 ```
 
-##### 3.2.2 数据更新
+#### 4.3 数据更新
 
 ```java
 Member.create(newMember);
@@ -182,14 +184,16 @@ Member.create(newMember, true); // Create a member without validating
 Member.create(Member.newInstanceFrom(memberHash));
 Member.create(new Member[]{newMember1, newMember2, newMember3}, false);
 
-Member.update(1L, newMember, true); // Update a member by primary key
+Member.update(1L, newMember, true); // Update a member by primary key and skip validationg
 Member.update("name = ?", "name = ?", newName, oldName);
 
 Member.destroy(1L); // Delete a member by primary key
 Member.destroy("name = ?", "Mary");
 ```
 
-##### 3.2.3 事务
+#### 4.4 事务
+
+##### 4.4.1 基于Annotation 的事务
 
 ```java
 // The method will be executed in a database thransaction
@@ -200,19 +204,31 @@ public static void makeOrder(Order order, OrderLine... orderLines) throws SQLExc
 }
 ```
 
-##### 3.2.3 关联对象查询
+##### 4.4.2 手动事务管理
+
+```java
+// Transaction executing manually
+Databases.executeTransactionally(((connection, sqlExecutor) -> {
+  	Member.update(1L, newMember, true);
+	  Member.update("name = ?", "name = ?", newName, oldName);
+    return null;
+}));
+```
+
+#### 4.5 关联对象查询
 
 ```java
 Member.queryAll(Member.HAS_MANY_ORDERS);
 Member.queryFirst("id > ?", Member.HAS_MANY_ORDERS, 1);
 Member.query("id > ?", Member.HAS_MANY_ORDERS, 1);
-Member.queryByPrimary(1, Member.HAS_MANY_ORDERS);
+
+Member.queryByPrimaryKey(1, Member.HAS_MANY_ORDERS);
 Member.queryByName("braisdom", Member.HAS_MANY_ORDERS);
 ```
 
 > 上述代码中的 `Member.HAS_MANY_ORDERS` 属性为ObjectiveSQL 自动生成，在特殊情况下，可以基于 `com.github.braisdom.objsql.relation.Relationship` 自定义关联关系的构建逻辑。
 
-##### 3.2.4 分页查询
+#### 4.6 分页查询
 
 ```java
 // Create a Page instance with current page and page size
@@ -221,15 +237,15 @@ PagedList<Member> members = Member.pagedQueryAll(page, Member.HAS_MANY_ORDERS);
 PagedList<Member> members = Member.pagedQuery(page, "name = ?", "braisdom");
 ```
 
-##### 3.2.5 Query 接口编程
+#### 4.7 Query 接口编程
 
 ```java
 Query query = Member.createQuery();
-query.project("name")
-  .groupBy("name").having("COUNT(*) > 0").orderBy("name DESC");
+query.project("name").groupBy("name").having("COUNT(*) > 0").orderBy("name DESC");
 
 List<Member> members = query.execute(Member.HAS_MANY_ORDERS);
 
+// Paged querying with querying dynamically
 Paginator paginator = Databases.getPaginator();
 Page page = Page.create(0, 10);
 PagedList<Member> pagedMembers = paginator
@@ -238,11 +254,13 @@ PagedList<Member> pagedMembers = paginator
 
 > 针对SQL 中的分组和排序，需要通过`Query` 接口完成，同时`Query` 接口也可以进行分页和关联对象查询。
 
-##### 3.2.5 Validation
+#### 4.8 Validation
 
-ObjectiveSQL 集成了Jakarta Bean Validation，详细配置方法请参考：https://beanvalidation.org/
+ObjectiveSQL Validation 内部集成了Jakarta Bean Validation
 
-手工调用 `validate` 方法：
+详细使用方法请参考：https://beanvalidation.org/
+
+##### 4.8.1 手工调用 `validate` 方法：
 
 ```java
 Member newMember = new Member()
@@ -251,11 +269,11 @@ Member newMember = new Member()
         .setGender(1)
         .setMobile("15011112222");
 
-// Violation occurred in 'no'
+// Violations occurred in field 'no'
 Validator.Violation[] violations = newMember.validate();
 ```
 
-创建对象时 `validate`:
+##### 4.8.2 创建对象时 `validate`:
 
 ```java
 Member newMember = new Member()
@@ -268,13 +286,163 @@ Member.create(newMember);
 Member.create(newMember, true); // Skip validation
 ```
 
-##### 3.2.5 自定义SQL
+#### 4.9 自定义SQL
 
+```java
+Member.execute("DELETE FROM members WHERE name = ?", "Pamela");
+```
 
+### 5 复杂SQL 编程指南
 
-### 4 复杂SQL 编程
+ObjectiveSQL 提供的复杂SQL 编程，其实是对SQL 语法的一种抽象和建模，以Java API 形式进行互相作用，使得复杂SQL 不再以字符串的形式出现在Java 中，从而实现动态化SQL 变得清晰易理解，不同的业务系统也可以基于ObjectiveSQL 对自身业务的再抽象和建模，实现SQL 逻辑的复用。
 
-2.3 
+#### 5.1 JOIN 查询
 
+##### 5.1.1 隐式 Join
 
+```java
+Member.Table member = Member.asTable();
+Order.Table order = Order.asTable();
+
+Select select = new Select();
+
+select.project(member.no, member.name, count().as("order_count"))
+        .from(member, order)
+        .where(member.id.eq(order.memberId))
+        .groupBy(member.no, member.name);
+
+List<Member> members = select.execute(Member.class);
+```
+
+```sql
+SELECT `T0`.`NO` , `T0`.`name` , COUNT(*) AS `order_count`
+FROM `members` AS `T0`, `orders` AS `T1`
+WHERE (`T0`.`id` = `T1`.`member_id` )
+GROUP BY `T0`.`NO` , `T0`.`name`
+```
+
+##### 5.1.2 显式Join
+
+```java
+Member.Table member = Member.asTable();
+Order.Table order = Order.asTable();
+
+Select select = new Select();
+
+select.project(member.no, member.name, count().as("order_count"))
+        .from(member)
+        .leftOuterJoin(order, order.memberId.eq(member.id))
+        .groupBy(member.no, member.name);
+
+List<Member> members = select.execute(Member.class);
+```
+
+```sql
+SELECT `T0`.`NO` , `T0`.`name` , COUNT(*) AS `order_count`
+FROM `members` AS `T0`
+LEFT OUTER JOIN `orders` AS `T1` ON (`T1`.`member_id` = `T0`.`id` )
+GROUP BY `T0`.`NO` , `T0`.`name`
+```
+
+#### 5.2 分页查询
+
+```java
+Member.Table member = Member.asTable();
+Order.Table order = Order.asTable();
+
+Paginator<Member> paginator = Databases.getPaginator();
+Page page = Page.create(0, 20);
+
+Select select = new Select();
+
+select.project(member.no, member.name, count().as("order_count"))
+        .from(member, order)
+        .where(member.id.eq(order.memberId))
+        .groupBy(member.no, member.name);
+
+PagedList<Member> members = paginator.paginate(page, select, Member.class);
+```
+
+```sql
+-- Counting SQL
+SELECT COUNT(*) AS count_
+FROM (
+	SELECT
+		`T0`.`NO`,
+		`T0`.`name`,
+		COUNT(*) AS `order_count`
+	FROM `members` AS `T0`, `orders` AS `T1`
+	WHERE (`T0`.`id` = `T1`.`member_id`)
+	GROUP BY `T0`.`NO`, `T0`.`name`
+) T
+```
+
+```sql
+-- Querying SQL
+SELECT `T0`.`NO`, `T0`.`name`, COUNT(*) AS `order_count`
+FROM `members` AS `T0`, `orders` AS `T1`
+WHERE (`T0`.`id` = `T1`.`member_id`)
+GROUP BY `T0`.`NO`, `T0`.`name`
+LIMIT 0, 20
+```
+
+#### 5.3 复杂表达式查询
+
+ObjectiveSQL 通过运算符重域技术使得Expression 也可以参与各类运算符计算，从而使得Java 代码变得简单易懂，而不是通过各类运算符方法进行计算。ObjectiveSQL 表达式计算时并不能够与SQL 表达完匹配，默认情况下所有表达式均可以进行算术运算，在IntelliJ IDEA 中并不能给出完整的提醒，例如：JoinExpression 也可以进行算术运算，此时在IntelliJ IDEA 中并不会出现语法错误的提醒，但在实现运算过程中会抛出 `UnsupportedArithmeticalException`，该异常为`RuntimeException` 的子类。
+
+```java
+Order.Table orderTable = Order.asTable();
+Select select = new Select();
+
+select.project((sum(orderTable.amount) / sum(orderTable.quantity) * 100).as("unit_amount"))
+        .from(orderTable)
+        .where(orderTable.quantity > 30 &&
+                orderTable.salesAt.between("2020-05-01 00:00:00", "2020-05-02 23:59:59"))
+        .groupBy(orderTable.memberId);
+
+List<Order> orders = select.execute(Order.class);
+```
+
+```sql
+SELECT ((((SUM(`T0`.`amount` ) / SUM(`T0`.`quantity` ) )) * 100)) AS unit_amount
+FROM `orders` AS `T0`
+WHERE ((`T0`.`quantity` > 30)
+	AND `T0`.`sales_at` BETWEEN '2020-05-01 00:00:00' AND '2020-05-02 23:59:59' )
+GROUP BY `T0`.`member_id`
+```
+
+#### 5.4 动态查询
+
+所谓动态查询，实际上就是表达式的构建过程跟随着参数的有无而变化，基于这种使用场景，ObjectiveSQL 设计了一个永真的逻辑表达式`EternalExpression` ，永真表达式是程序上的一种巧妙设计，使得代码逻辑变得更清晰，即使所有参数均未赋值，整个表达式也会存在一个永的表达，确保最终SQL 语句的正常。
+
+```java
+String[] filteredNo = {"202000001", "202000002", "202000003"};
+int filteredQuantity = 0;
+
+Order.Table orderTable = Order.asTable();
+Select select = new Select();
+LogicalExpression eternalExpression = new EternalExpression();
+
+if(filteredNo.length > 0) {
+    eternalExpression = eternalExpression.and(orderTable.no.in(filteredNo));
+}
+
+if(filteredQuantity != 0) {
+    eternalExpression = eternalExpression.and(orderTable > filteredQuantity);
+}
+
+select.project((sum(orderTable.amount) / sum(orderTable.quantity) * 100).as("unit_amount"))
+        .from(orderTable)
+        .where(eternalExpression)
+        .groupBy(orderTable.memberId);
+
+List<Order> orders = select.execute(Order.class);
+```
+
+```sql
+SELECT ((((SUM(`T0`.`amount` ) / SUM(`T0`.`quantity` ) )) * 100)) AS unit_amount
+FROM `orders` AS `T0`
+WHERE ((1 = 1) AND `T0`.`NO` IN ('202000001', '202000002', '202000003') )
+GROUP BY `T0`.`member_id`
+```
 
