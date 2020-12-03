@@ -1,13 +1,13 @@
 
-* [1 前言](#1-前言)
-* [2 依赖安装](#2-依赖安装)
+ * [1 前言](#1-前言)
+ * [2 依赖安装](#2-依赖安装)
     * [2.1 IntelliJ IDEA 插件安装](#21-intellij-idea-插件安装)
     * [2.2 Maven 集成](#22-maven-集成)
     * [2.3 Maven Compiler 参数配置](#23-maven-compiler-参数配置)
-* [3 数据库连接注入](#3-数据库连接注入)
+ * [3 数据库连接注入](#3-数据库连接注入)
     * [3.1 独立应用系统](#31-独立应用系统)
     * [3.2 集成Spring Boot](#32-集成spring-boot)
-* [4 简单SQL 编程指南](#4-简单sql-编程指南)
+ * [4 简单SQL 编程指南](#4-简单sql-编程指南)
     * [4.1 领域模型定义](#41-领域模型定义)
     * [4.2 数据查询](#42-数据查询)
     * [4.3 数据更新](#43-数据更新)
@@ -18,17 +18,25 @@
     * [4.6 分页查询](#46-分页查询)
     * [4.7 Query 接口编程](#47-query-接口编程)
     * [4.8 Validation](#48-validation)
-       * [4.8.1 手工调用 validate 方法：](#481-手工调用-validate-方法)
-       * [4.8.2 创建对象时 validate:](#482-创建对象时-validate)
+       * [4.8.1 手工调用 validate 方法](#481-手工调用-validate-方法)
+       * [4.8.2 创建对象时 validate](#482-创建对象时-validate)
     * [4.9 自定义SQL](#49-自定义sql)
-* [5 复杂SQL 编程指南](#5-复杂sql-编程指南)
+ * [5 复杂SQL 编程指南](#5-复杂sql-编程指南)
     * [5.1 JOIN 查询](#51-join-查询)
        * [5.1.1 隐式 Join](#511-隐式-join)
        * [5.1.2 显式Join](#512-显式join)
     * [5.2 分页查询](#52-分页查询)
     * [5.3 复杂表达式查询](#53-复杂表达式查询)
     * [5.4 动态查询](#54-动态查询)
-* [6 高级使用](#6-高级使用)
+ * [6 高级使用](#6-高级使用)
+    * [6.1 日志集成](#61-日志集成)
+       * [6.1.1 LoggerFactory 扩展实现](#611-loggerfactory-扩展实现)
+       * [6.1.1 普通应用程序注入方式](#611-普通应用程序注入方式)
+       * [6.1.2 Spring Boot 应用程序注入方式](#612-spring-boot-应用程序注入方式)
+    * [6.2 基于SQL 语句的对象缓存](#62-基于sql-语句的对象缓存)
+       * [6.1.1 SQLExecutor 扩展实现](#611-sqlexecutor-扩展实现)
+       * [6.1.1 注入方式](#611-注入方式)
+    * [6.3 ColumnTransition 扩展](#63-columntransition-扩展)
 
 ### 1 前言
 
@@ -289,7 +297,7 @@ ObjectiveSQL Validation 内部集成了Jakarta Bean Validation
 
 详细使用方法请参考：https://beanvalidation.org/
 
-##### 4.8.1 手工调用 `validate` 方法：
+##### 4.8.1 手工调用 `validate` 方法
 
 ```java
 Member newMember = new Member()
@@ -302,7 +310,7 @@ Member newMember = new Member()
 Validator.Violation[] violations = newMember.validate();
 ```
 
-##### 4.8.2 创建对象时 `validate`:
+##### 4.8.2 创建对象时 `validate`
 
 ```java
 Member newMember = new Member()
@@ -417,7 +425,7 @@ LIMIT 0, 20
 
 #### 5.3 复杂表达式查询
 
-ObjectiveSQL 通过运算符重域技术使得Expression 也可以参与各类运算符计算，从而使得Java 代码变得简单易懂，而不是通过各类运算符方法进行计算。ObjectiveSQL 表达式计算时并不能够与SQL 表达完匹配，默认情况下所有表达式均可以进行算术运算，在IntelliJ IDEA 中并不能给出完整的提醒，例如：JoinExpression 也可以进行算术运算，此时在IntelliJ IDEA 中并不会出现语法错误的提醒，但在实现运算过程中会抛出 `UnsupportedArithmeticalException`，该异常为`RuntimeException` 的子类。
+ObjectiveSQL 通过运算符重域技术使得Expression 也可以参与各类运算符计算，从而使得Java 代码变得简单易懂，而不是通过各类运算符方法进行计算。ObjectiveSQL 表达式计算时并不能够与SQL 表达完匹配，默认情况下所有表达式均可以进行算术运算，在IntelliJ IDEA 中并不能给出完整的提醒，例如：`JoinExpression` 也可以进行算术运算，此时在IntelliJ IDEA 中并不会出现语法错误的提醒，但在执行运算过程中会抛出 `UnsupportedArithmeticalException`，该异常为`RuntimeException` 的子类。
 
 ```java
 Order.Table orderTable = Order.asTable();
@@ -476,4 +484,222 @@ GROUP BY `T0`.`member_id`
 ```
 
 ### 6 高级使用
+
+#### 6.1 日志集成
+
+由于 ObjectiveSQL 无法决定应用系统使用哪一个日志框架，所以ObjectiveSQL 并未集成任何第三方日志框架，确认使用JDK 自身的日志框架，如果应用系统需要使用自身的日志框架，并在系统启动完成后注入ObjectiveSQL，请按下列方式集成（以Slf4j 为例）。
+
+##### 6.1.1 LoggerFactory 扩展实现
+
+```java
+public class ObjLoggerFactoryImpl implements LoggerFactory {
+
+    private class ObjLoggerImpl implements Logger {
+
+        private final org.slf4j.Logger logger;
+
+        public ObjLoggerImpl(org.slf4j.Logger logger) {
+            this.logger = logger;
+        }
+
+        @Override
+        public void debug(long elapsedTime, String sql, Object[] params) {
+            logger.debug(createLogContent(elapsedTime, sql, params));
+        }
+
+        @Override
+        public void info(long elapsedTime, String sql, Object[] params) {
+            logger.info(createLogContent(elapsedTime, sql, params));
+        }
+
+        @Override
+        public void error(String message, Throwable throwable) {
+            logger.error(message, throwable);
+        }
+
+        private String createLogContent(long elapsedTime, String sql, Object[] params) {
+            String[] paramStrings = Arrays.stream(params)
+                    .map(param -> String.valueOf(param)).toArray(String[]::new);
+            String paramString = String.join(",", paramStrings);
+            return String.format("[%dms] %s, with: [%s]",
+                    elapsedTime, sql, String.join(",",
+                    paramString.length() > 100 ? StringUtil
+                            .truncate(paramString, 99) : paramString));
+        }
+    }
+
+    @Override
+    public Logger create(Class<?> clazz) {
+        org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(clazz);
+        return new ObjLoggerImpl(logger);
+    }
+}
+```
+
+##### 6.1.1 普通应用程序注入方式
+
+```java
+public class Application {
+
+    public static void main(String[] args) {
+        Databases.installLoggerFactory(new ObjLoggerFactoryImpl());
+        // others
+    }
+}
+```
+
+##### 6.1.2 Spring Boot 应用程序注入方式
+
+```java
+@SpringBootApplication
+@EnableAutoConfiguration
+public class Application {
+
+    public static void main(String[] args) {
+        SpringApplication springApplication = new SpringApplication(Application.class);
+        springApplication.addListeners(new ApplicationListener<ApplicationReadyEvent>() {
+
+            @Override
+            public void onApplicationEvent(ApplicationReadyEvent event) {
+                Databases.installLoggerFactory(new ObjLoggerFactoryImpl());
+            }
+        });
+        springApplication.run(args);
+    }
+}
+```
+
+#### 6.2 基于SQL 语句的对象缓存
+
+应用系统中对时间性不强的数据会进行数据缓存，通常会将数据缓存至Redis 中，针对些特性，可以扩展ObjectiveSQL 的 `SQLExecutor` 接口轻易实现。
+
+##### 6.1.1 SQLExecutor 扩展实现
+
+```java
+public class CacheableSQLExecutor<T> extends DefaultSQLExecutor<T> {
+
+    private static final List<Class<? extends Serializable>> CACHEABLE_CLASSES =
+            Arrays.asList(new Class[]{Member.class});
+    private static final Integer CACHED_OBJECT_EXPIRED = 60;
+    private static final String KEY_SHA = "SHA";
+
+    private Jedis jedis = new Jedis("localhost", 6379);
+    private MessageDigest messageDigest;
+
+    public CacheableSQLExecutor() {
+        try {
+            messageDigest = MessageDigest.getInstance(KEY_SHA);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalArgumentException(e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public List<T> query(Connection connection, String sql,
+                         TableRowAdapter tableRowAdapter, Object... params) 
+      throws SQLException {
+        Class<?> domainClass = tableRowAdapter.getDomainModelClass();
+
+        if (CACHEABLE_CLASSES.contains(domainClass)) {
+            if(!Serializable.class.isAssignableFrom(domainClass)) {
+                throw new IllegalArgumentException(String
+                                                   .format("The %s cannot be serialized"));
+            }
+
+            messageDigest.update(sql.getBytes());
+
+            String hashedSqlId = new BigInteger(messageDigest.digest()).toString(64);
+            byte[] rawObjects = jedis.get(hashedSqlId.getBytes());
+
+            if (rawObjects != null) {
+                return (List<T>) SerializationUtils.deserialize(rawObjects);
+            } else {
+                List<T> objects = super.query(connection, sql, tableRowAdapter, params);
+                byte[] encodedObjects = SerializationUtils.serialize(objects);
+                SetParams expiredParams = SetParams.setParams().ex(CACHED_OBJECT_EXPIRED);
+
+                jedis.set(hashedSqlId.getBytes(), encodedObjects, expiredParams);
+
+                return objects;
+            }
+        }
+        return super.query(connection, sql, tableRowAdapter, params);
+    }
+}
+```
+
+##### 6.1.1 注入方式
+
+```java
+public class Application {
+
+    public static void main(String[] args) {
+        Databases.installSqlExecutor(new CacheableSQLExecutor());
+        // others
+    }
+}
+```
+
+> Spring Boot 的注入方式去 LogFactory 的注入方式相同
+
+#### 6.3 ColumnTransition 扩展
+
+ColumnTransition 是ObjectiveSQL 对外提供的一种数据类型转的扩展接口，该接口的详细定义请参考：[ColumnTransition.java](https://github.com/braisdom/ObjectiveSql/blob/master/core/src/main/java/com/github/braisdom/objsql/transition/ColumnTransition.java) ，以日期形式为例，介绍ColumnTransition 的扩展方式。
+
+```java
+public class SqlDateTimeTransition<T> implements ColumnTransition<T> {
+
+    @Override
+    public Object sinking(DatabaseMetaData databaseMetaData, T object,
+                          TableRowAdapter tableRowDescriptor, 
+                          String fieldName, FieldValue fieldValue) 
+      throws SQLException {
+        String databaseName = databaseMetaData.getDatabaseProductName();
+        if (fieldValue != null && fieldValue.getValue() != null) {
+            if (SQLite.equals(databaseName) || Oracle.equals(databaseName)) {
+                return fieldValue;
+            } else if (PostgreSQL.equals(databaseName)) {
+                if (fieldValue.getValue() instanceof Timestamp) {
+                    return fieldValue.getValue();
+                } else if (fieldValue.getValue() instanceof Long) {
+                    Instant value = Instant.ofEpochMilli((Long) fieldValue.getValue());
+                    return Timestamp.from(value);
+                } else {
+                    return Timestamp.valueOf(String.valueOf(fieldValue.getValue()));
+                }
+            } else {
+                return fieldValue;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public Object rising(DatabaseMetaData databaseMetaData, 
+                         ResultSetMetaData resultSetMetaData,
+                         T object, TableRowAdapter tableRowDescriptor, 
+                         String columnName, Object columnValue) throws SQLException {
+        String databaseName = databaseMetaData.getDatabaseProductName();
+        try {
+            if (columnValue != null) {
+                if (SQLite.equals(databaseName)) {
+                   Instant value = Instant
+                     .ofEpochMilli(Long.valueOf(String.valueOf(columnValue)))
+                    return Timestamp.from(value);
+                } else {
+                    return columnValue;
+                }
+            }
+        } catch (DateTimeParseException ex) {
+            String message = String.format("Invalid raw DataTime of '%s' from database: %s",
+                    columnName, columnValue);
+            throw new IllegalArgumentException(message, ex);
+        }
+        return null;
+    }
+}
+
+```
+
+> sinking 方法是将Java 中的值，转换为数据库所能接受的值，rising则为将数据库中的值，转换为Java 所能接受的值。
 
