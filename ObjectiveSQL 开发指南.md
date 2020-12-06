@@ -80,6 +80,8 @@ Spring Boot 集成项目，请将下列代码添加至`dependencies`：
 </dependency>
 ```
 
+最新版本请访问 [ObjectiveSQL](https://search.maven.org/artifact/com.github.braisdom/objective-sql)，[ObjSqlSpringBoot](https://search.maven.org/artifact/com.github.braisdom/objsql-springboot)
+
 #### 2.3 Maven Compiler 参数配置
 
 请将下列代码添加至pom.xml 中的 `<build>` / `<plugins>` 结点下：
