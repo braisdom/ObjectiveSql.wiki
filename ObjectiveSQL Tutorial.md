@@ -101,6 +101,8 @@ Features:
 </plugin>
 ```
 
+The latest versions of the [ObjectiveSQL](https://search.maven.org/artifact/com.github.braisdom/objective-sql) and [ObjSqlSpringBoot](https://search.maven.org/artifact/com.github.braisdom/objsql-springboot) can be found in Maven Central.
+
 ### 3 Database connection injection
 
 #### 3.1 In standalone
