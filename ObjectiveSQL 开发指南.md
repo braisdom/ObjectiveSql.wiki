@@ -180,6 +180,77 @@ spring:
 
 ObjectiveSQL 提供的简单SQL 编程主要针对单表的相关SQL 使用，通过动态生成的Java API 为应用系统的开发提供便捷的开发体验。
 
+#### 4.1 命名约定
+
+##### 4.1.1 类名与表名
+
+缺省情况下，ObjectiveSQL 以驼峰与下划线的形式对Java 元素与数据库元素进行互相转换，示例如下：
+
+1）Java 定义如下：
+
+```java
+class Member {
+		private String memberNo;
+    private String name;
+}
+```
+
+2）数据库表定义如下：
+
+```sql
+create table members (
+		member_no varchar not null,
+    name varchar
+);
+```
+
+> 类名：`Member` 在数据库中对应的名称为 `members`，而字段名`memberNo` 对应的列名为 `member_no`，而字段名name 没有任何变化
+
+##### 4.1.1 关联对象
+
+1）Java 定义如下：
+
+```java
+class Member {
+		private String memberNo;
+    private String name;
+  
+    @Relation(relationType = RelationType.HAS_MANY)
+    private List<Order> orders;
+}
+
+class Order {
+		private String no;
+    private Long memberId;
+  
+    @Relation(relationType = RelationType.BELONGS_TO)
+    private Member member;
+}
+```
+
+2）数据库表定义如下：
+
+```sql
+create table members (
+		member_no varchar not null,
+    name varchar
+);
+
+create table members (
+		member_no varchar not null,
+    member_id int(10) not null,
+    name varchar
+);
+```
+
+通过上面的结构定义，可以看出几个关键特征：
+
+- 用于承载`HAS_MANY` 关联对象的实例变量`members` 是由类型转换成复数，而`BELONGS_TO` 与`HAS_ONE`则为单数
+- `Order` 类中存在一个外键对应的实例变量`memberId`，同时在表中也存在一个`member_id`与其对应
+- 其它规则与类与表转换的规则一致
+
+> **注意：**所有类名在转换为复杂时，遵循英文的规律，例如：person 对应 pepole
+
 #### 4.1 领域模型定义
 
 ```java
