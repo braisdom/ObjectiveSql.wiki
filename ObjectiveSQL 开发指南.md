@@ -254,7 +254,7 @@ create table members (
 
 > **注意：**所有类名在转换为复杂时，遵循英文的规律，例如：person 对应 pepole
 
-#### 4.1 领域模型定义
+#### 4.2 领域模型定义
 
 ```java
 @DomainModel
@@ -277,7 +277,7 @@ public class Member {
 
 > ObjectiveSQL 会根据上述模型定义，自动生成基础的SQL 编程相关方法和SQL 抽象模型定义
 
-#### 4.2 数据查询
+#### 4.3 数据查询
 
 ```java
 Member.countAll();
@@ -289,7 +289,7 @@ Member.query("id > ?", 1);
 Member.queryAll();
 ```
 
-#### 4.3 数据更新
+#### 4.4 数据更新
 
 ```java
 Member.create(newMember);
@@ -304,9 +304,9 @@ Member.destroy(1L); // Delete a member by primary key
 Member.destroy("name = ?", "Mary");
 ```
 
-#### 4.4 事务
+#### 4.5 事务
 
-##### 4.4.1 基于Annotation 的事务
+##### 4.5.1 基于Annotation 的事务
 
 ```java
 // The method will be executed in a database thransaction
@@ -317,7 +317,7 @@ public static void makeOrder(Order order, OrderLine... orderLines) throws SQLExc
 }
 ```
 
-##### 4.4.2 手动事务管理
+##### 4.5.2 手动事务管理
 
 ```java
 // Transaction executing manually
@@ -328,7 +328,7 @@ Databases.executeTransactionally(((connection, sqlExecutor) -> {
 }));
 ```
 
-#### 4.5 关联对象查询
+#### 4.6 关联对象查询
 
 ```java
 Member.queryAll(Member.HAS_MANY_ORDERS);
@@ -341,7 +341,7 @@ Member.queryByName("braisdom", Member.HAS_MANY_ORDERS);
 
 > 上述代码中的 `Member.HAS_MANY_ORDERS` 属性为ObjectiveSQL 自动生成，在特殊情况下，可以基于 `com.github.braisdom.objsql.relation.Relationship` 自定义关联关系的构建逻辑。
 
-#### 4.6 分页查询
+#### 4.7 分页查询
 
 ```java
 // Create a Page instance with current page and page size
@@ -350,7 +350,7 @@ PagedList<Member> members = Member.pagedQueryAll(page, Member.HAS_MANY_ORDERS);
 PagedList<Member> members = Member.pagedQuery(page, "name = ?", "braisdom");
 ```
 
-#### 4.7 Query 接口编程
+#### 4.8 Query 接口编程
 
 ```java
 Query query = Member.createQuery();
@@ -367,13 +367,13 @@ PagedList<Member> pagedMembers = paginator
 
 > 针对SQL 中的分组和排序，需要通过`Query` 接口完成，同时`Query` 接口也可以进行分页和关联对象查询。
 
-#### 4.8 Validation
+#### 4.9 Validation
 
 ObjectiveSQL Validation 内部集成了Jakarta Bean Validation
 
 详细使用方法请参考：https://beanvalidation.org/
 
-##### 4.8.1 手工调用 `validate` 方法
+##### 4.9.1 手工调用 `validate` 方法
 
 ```java
 Member newMember = new Member()
@@ -386,7 +386,7 @@ Member newMember = new Member()
 Validator.Violation[] violations = newMember.validate();
 ```
 
-##### 4.8.2 创建对象时 `validate`
+##### 4.9.2 创建对象时 `validate`
 
 ```java
 Member newMember = new Member()
@@ -399,7 +399,7 @@ Member.create(newMember);
 Member.create(newMember, true); // Skip validation
 ```
 
-#### 4.9 自定义SQL
+#### 4.10 自定义SQL
 
 ```java
 Member.execute("DELETE FROM members WHERE name = ?", "Pamela");
